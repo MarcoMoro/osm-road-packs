@@ -1,10 +1,12 @@
+import io
 import json
+import urllib.request
 
 import pytest
 
 from orpk.codec import ATTRIBUTION
 from orpk.manifest import write_manifest
-from scripts.ci_build import notes, open_url, require_built, select
+from scripts.ci_build import OPENER, HttpsRedirectHandler, notes, open_url, require_built, select
 from tests.golden import make_golden
 
 COUNTRIES = {"ch": {"name": "Switzerland", "geofabrik": "europe/switzerland"},
@@ -31,10 +33,23 @@ def test_open_url_refuses_redirect_to_http(monkeypatch):
             self.closed = True
 
     r = Response()
-    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: r)
+    monkeypatch.setattr(OPENER, "open", lambda *a, **k: r)
     with pytest.raises(SystemExit, match="non-https"):
         open_url("https://download.example/x.osm.pbf")
     assert r.closed
+
+
+def test_redirect_to_http_upgraded_for_download_host_only():
+    def redirect(newurl):
+        req = urllib.request.Request("https://download.geofabrik.de/europe/austria-latest.osm.pbf")
+        return HttpsRedirectHandler().redirect_request(req, io.BytesIO(), 307, "", {}, newurl)
+
+    url = "https://download.geofabrik.de/europe/austria/austria-261203.osm.pbf"
+    assert redirect(url).full_url == url
+    assert redirect(url.replace("https", "http", 1)).full_url == url
+    for bad in ("http://mirror.example/x.osm.pbf", "http://download.geofabrik.de:8080/x.osm.pbf", "ftp://x/y"):
+        with pytest.raises(SystemExit, match="non-https"):
+            redirect(bad)
 
 
 def test_release_requires_packs_built_in_this_run(tmp_path):

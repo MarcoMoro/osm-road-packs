@@ -13,11 +13,12 @@ import json
 import re
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 from orpk.codec import ATTRIBUTION, FORMAT_NAME
-from orpk.manifest import source_url, write_json, write_manifest
+from orpk.manifest import GEOFABRIK, source_url, write_json, write_manifest
 from orpk.reader import Pack
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,9 +30,27 @@ def load_countries():
     return json.loads((ROOT / "countries.json").read_text(encoding="utf-8"))
 
 
+class HttpsRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follows redirects only to https; an http redirect to the download host is upgraded before it is sent."""
+
+    upgrade_hosts = {urllib.parse.urlsplit(GEOFABRIK).hostname}
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parts = urllib.parse.urlsplit(newurl)
+        if parts.scheme == "http" and parts.hostname in self.upgrade_hosts and parts.port is None:
+            newurl = urllib.parse.urlunsplit(parts._replace(scheme="https"))
+        if not newurl.startswith("https://"):
+            fp.close()
+            sys.exit(f"refusing redirect to non-https URL {newurl} (requested {req.full_url})")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = urllib.request.build_opener(HttpsRedirectHandler)
+
+
 def open_url(url):
-    """urlopen with our User-Agent; stops if a redirect left https (urllib follows https to http)."""
-    r = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=60)
+    """Open url with our User-Agent; redirects stay on https (see HttpsRedirectHandler), checked again here."""
+    r = OPENER.open(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}), timeout=60)
     if not r.geturl().startswith("https://"):
         r.close()
         sys.exit(f"refusing non-https URL {r.geturl()} (requested {url})")
