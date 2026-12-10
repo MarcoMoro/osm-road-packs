@@ -76,7 +76,7 @@ Rebuilt packs are compared in canonical form (header, index w/o offsets, inflate
 
 ## Versions
 
-Verified 2026-11-02. Python dependencies are pinned with hashes in `requirements.txt` (including transitive ones).
+Verified 2026-12-10. Python dependencies are pinned with hashes in `requirements.txt` (including transitive ones).
 Dependabot proposes monthly updates for them and for the actions.
 
 | Component                        | Version                                            | Source                                       |
@@ -89,7 +89,7 @@ Dependabot proposes monthly updates for them and for the actions.
 | actions/setup-python             | v7.1.0, `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` | GitHub release tag                           |
 | actions/upload-artifact          | v7.0.2, `cf430e030ddbb5b0abf93d22962f4752f3646cd9` | GitHub release tag                           |
 | actions/download-artifact        | v8.0.2, `9000827ccba6bdab643e8b6fd33ac0654aef8333` | GitHub release tag                           |
-| actions/dependency-review-action | v5.0.0, `a1d282b36b6f3519aa1f3fc636f609c47dddb294` | GitHub release tag                           |
+| actions/dependency-review-action | v5.0.1, `bbc44d14a204704ccc493733616cd1e93a0321ec` | GitHub release tag                           |
 
 ## Licence
 
