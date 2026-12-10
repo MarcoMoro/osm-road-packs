@@ -83,7 +83,7 @@ Dependabot proposes monthly updates for them and for the actions.
 | -------------------------------- | -------------------------------------------------- | -------------------------------------------- |
 | Python                           | 3.14.10                                            | python.org, actions/python-versions manifest |
 | osmium (pyosmium)                | 4.3.2 (2026-10-18)                                 | PyPI                                         |
-| numpy                            | 2.5.4 (2026-10-10)                                 | PyPI                                         |
+| numpy                            | 2.5.5 (2026-11-15)                                 | PyPI                                         |
 | pytest                           | 9.2.0 (2026-10-27)                                 | PyPI                                         |
 | actions/checkout                 | v7.0.1, `3d3c42e5aac5ba805825da76410c181273ba90b1` | GitHub release tag                           |
 | actions/setup-python             | v7.1.0, `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` | GitHub release tag                           |
